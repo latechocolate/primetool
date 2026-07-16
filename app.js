@@ -85,9 +85,11 @@ const I18N = {
 
 const $ = (id) => document.getElementById(id);
 
+// Standardsprache ist Englisch; eine per Umschalter gewählte Sprache
+// wird im Browser gespeichert und wiederverwendet.
 let lang = localStorage.getItem("lang");
 if (!I18N[lang]) {
-  lang = (navigator.language || "en").toLowerCase().startsWith("de") ? "de" : "en";
+  lang = "en";
 }
 let fmt = new Intl.NumberFormat(I18N[lang].locale);
 

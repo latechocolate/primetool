@@ -1,0 +1,7 @@
+# index.html immer beim Server nachfragen, damit neue Versionen der App
+# (style.css?v=…, app.js?v=…) sofort ankommen und nicht im Cache hängen.
+<IfModule mod_headers.c>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>

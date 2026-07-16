@@ -1,74 +1,74 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Primzahlen-Tool</title>
-  <link rel="stylesheet" href="style.css">
+  <title>Prime Number Tool</title>
+  <link rel="stylesheet" href="style.css?v=2">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>➗</text></svg>">
 </head>
 <body>
-  <div class="lang-switch" id="lang-switch" role="group" aria-label="Sprache / Language">
+  <div class="lang-switch" id="lang-switch" role="group" aria-label="Language / Sprache">
     <button type="button" data-lang="de">DE</button>
     <button type="button" data-lang="en">EN</button>
   </div>
 
   <header>
-    <h1 data-i18n="title">Primzahlen-Tool</h1>
+    <h1 data-i18n="title">Prime Number Tool</h1>
     <p id="coverage" class="coverage">…</p>
   </header>
 
   <main>
-    <!-- Primzahlen in einer Range -->
+    <!-- Primes in a range -->
     <section class="card">
-      <h2 data-i18n="rangeTitle">Primzahlen im Bereich</h2>
+      <h2 data-i18n="rangeTitle">Primes in a range</h2>
       <form id="range-form">
         <div class="fields">
-          <label><span data-i18n="from">Von</span>
+          <label><span data-i18n="from">From</span>
             <input type="text" id="range-from" inputmode="numeric" data-i18n-ph="phFrom" required>
           </label>
-          <label><span data-i18n="to">Bis</span>
+          <label><span data-i18n="to">To</span>
             <input type="text" id="range-to" inputmode="numeric" data-i18n-ph="phTo" required>
           </label>
         </div>
-        <button type="submit" data-i18n="show">Anzeigen</button>
+        <button type="submit" data-i18n="show">Show</button>
       </form>
       <div id="range-result" class="result" hidden></div>
     </section>
 
-    <!-- Primzahl-Check -->
+    <!-- Prime check -->
     <section class="card">
-      <h2 data-i18n="checkTitle">Primzahl-Check</h2>
+      <h2 data-i18n="checkTitle">Prime check</h2>
       <form id="check-form">
         <div class="fields">
-          <label><span data-i18n="number">Zahl</span>
+          <label><span data-i18n="number">Number</span>
             <input type="text" id="check-n" inputmode="numeric" data-i18n-ph="phCheck" required>
           </label>
         </div>
-        <button type="submit" data-i18n="check">Prüfen</button>
+        <button type="submit" data-i18n="check">Check</button>
       </form>
       <div id="check-result" class="result" hidden></div>
     </section>
 
-    <!-- Nachbar-Primzahlen -->
+    <!-- Next & previous prime -->
     <section class="card">
-      <h2 data-i18n="neighborsTitle">Nächste &amp; vorherige Primzahl</h2>
+      <h2 data-i18n="neighborsTitle">Next &amp; previous prime</h2>
       <form id="neighbors-form">
         <div class="fields">
-          <label><span data-i18n="number">Zahl</span>
+          <label><span data-i18n="number">Number</span>
             <input type="text" id="neighbors-n" inputmode="numeric" data-i18n-ph="phNeighbors" required>
           </label>
         </div>
-        <button type="submit" data-i18n="search">Suchen</button>
+        <button type="submit" data-i18n="search">Search</button>
       </form>
       <div id="neighbors-result" class="result" hidden></div>
     </section>
   </main>
 
   <footer>
-    <p><span data-i18n="footerData">Datenbasis:</span> <code id="file-name">primes.txt</code> · <span data-i18n="footerSearch">Binärsuche direkt auf der Datei</span></p>
+    <p><span data-i18n="footerData">Data source:</span> <code id="file-name">primes.txt</code> · <span data-i18n="footerSearch">binary search directly on the file</span></p>
   </footer>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>

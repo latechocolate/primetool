@@ -18,7 +18,7 @@ const PRIMES_FILE = __DIR__ . '/primes.txt';
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 
-function respond(array $data): never
+function respond(array $data): void
 {
     echo json_encode(['ok' => true] + $data);
     exit;
@@ -28,7 +28,7 @@ function respond(array $data): never
  * Fehler werden als Sprach-Code (z. B. "invalid_int") plus Parameter
  * gemeldet; die Übersetzung übernimmt das Frontend (app.js).
  */
-function fail(string $code, array $extra = [], int $status = 400): never
+function fail(string $code, array $extra = [], int $status = 400): void
 {
     http_response_code($status);
     echo json_encode(['ok' => false, 'error' => $code] + $extra);

@@ -12,7 +12,7 @@ PHP-Backend, ohne Datenbank und ohne Abhängigkeiten.
 - **Nachbarn** – nächste und vorherige Primzahl zu einer beliebigen Zahl
   (egal ob diese selbst prim ist)
 - **Sprachumschaltung** – Deutsch/Englisch, Umschalter oben rechts; die Wahl
-  wird im Browser gespeichert, Standard ist die Browsersprache. Weitere
+  wird im Browser gespeichert, Standard ist Englisch. Weitere
   Sprachen lassen sich in `app.js` (Objekt `I18N`) ergänzen – einfach einen
   Sprachblock kopieren und übersetzen.
 
@@ -43,8 +43,8 @@ Scrollen layoutet.
 
 ## Hosting
 
-Auf einen beliebigen Webserver mit PHP (≥ 8.0) legen – z. B. Apache oder
-nginx + PHP-FPM. Es reicht, die fünf Dateien in ein Verzeichnis zu kopieren:
+Auf einen beliebigen Webserver mit PHP (≥ 7.4) legen – z. B. Apache oder
+nginx + PHP-FPM. Es reicht, die Dateien in ein Verzeichnis zu kopieren:
 
 ```
 index.html   – Oberfläche
@@ -52,7 +52,13 @@ style.css    – Design
 app.js       – Frontend-Logik
 api.php      – API (JSON)
 primes.txt   – Primzahlen-Liste (austauschbar)
+.htaccess    – verhindert veraltete Caches (Apache, optional)
 ```
+
+Nach einem Update der Dateien in `index.html` die Versionsnummer hinter
+`style.css?v=…` und `app.js?v=…` erhöhen – so holen Browser die neuen
+Dateien statt der gecachten. Wirkt eine Änderung nicht, einmal mit
+Strg+F5 (hart) neu laden.
 
 Lokal testen:
 
