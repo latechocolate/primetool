@@ -248,9 +248,37 @@ a.download:hover { color: #fff; background: var(--accent); }
 .neighbor .label { display: block; font-size: 0.8rem; color: var(--muted); }
 
 .neighbor .value {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
   font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, monospace;
   font-size: 1.25rem;
   font-weight: 600;
+}
+
+.copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.3rem;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.copy-btn:hover {
+  color: var(--accent);
+  background: transparent;
+  border-color: var(--accent);
+}
+
+.copy-btn.done,
+.copy-btn.done:hover {
+  color: var(--ok);
+  border-color: var(--ok);
 }
 
 footer {

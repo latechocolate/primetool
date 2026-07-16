@@ -4,7 +4,6 @@
 // Neue Sprache hinzufügen: Block kopieren, Kürzel + Texte anpassen.
 const I18N = {
   de: {
-    locale: "de-DE",
     title: "Primzahlen-Tool",
     coverage: "Liste deckt {min} bis {max} ab",
     rangeTitle: "Primzahlen im Bereich",
@@ -28,6 +27,8 @@ const I18N = {
     selfNotPrime: "{n} ist keine Primzahl",
     prevPrime: "Vorherige Primzahl",
     nextPrime: "Nächste Primzahl",
+    copy: "Zahl kopieren",
+    copied: "Kopiert!",
     outsideList: "— außerhalb der Liste —",
     footerData: "Datenbasis:",
     footerSearch: "Binärsuche direkt auf der Datei",
@@ -43,7 +44,6 @@ const I18N = {
     },
   },
   en: {
-    locale: "en-US",
     title: "Prime Number Tool",
     coverage: "List covers {min} to {max}",
     rangeTitle: "Primes in a range",
@@ -67,6 +67,8 @@ const I18N = {
     selfNotPrime: "{n} is not a prime",
     prevPrime: "Previous prime",
     nextPrime: "Next prime",
+    copy: "Copy number",
+    copied: "Copied!",
     outsideList: "— outside the list —",
     footerData: "Data source:",
     footerSearch: "binary search directly on the file",
@@ -91,12 +93,12 @@ let lang = localStorage.getItem("lang");
 if (!I18N[lang]) {
   lang = "en";
 }
-let fmt = new Intl.NumberFormat(I18N[lang].locale);
 
+// Zahlen bewusst ohne Tausendertrennzeichen darstellen.
 function t(key, vars = {}) {
   let text = I18N[lang][key] ?? key;
   for (const [name, value] of Object.entries(vars)) {
-    text = text.replaceAll(`{${name}}`, typeof value === "number" ? fmt.format(value) : value);
+    text = text.replaceAll(`{${name}}`, String(value));
   }
   return text;
 }
@@ -104,7 +106,7 @@ function t(key, vars = {}) {
 function errorText(data) {
   const template = I18N[lang].errors[data.error];
   if (!template) return data.error;
-  return template.replaceAll("{max}", data.max !== undefined ? fmt.format(data.max) : "");
+  return template.replaceAll("{max}", data.max !== undefined ? String(data.max) : "");
 }
 
 // --- Ergebnisse merken, damit sie beim Sprachwechsel neu gerendert werden ---
@@ -118,7 +120,6 @@ function render(key, fn, data) {
 function applyLanguage(newLang) {
   lang = newLang;
   localStorage.setItem("lang", lang);
-  fmt = new Intl.NumberFormat(I18N[lang].locale);
   document.documentElement.lang = lang;
   document.title = t("title");
 
@@ -229,7 +230,7 @@ function renderRange(data) {
     const frag = document.createDocumentFragment();
     for (const p of data.primes) {
       const chip = document.createElement("span");
-      chip.textContent = fmt.format(p);
+      chip.textContent = String(p);
       frag.appendChild(chip);
     }
     grid.appendChild(frag);
@@ -261,6 +262,54 @@ onSubmit("check-form", async () => {
 });
 
 // --- Nächste & vorherige Primzahl ---
+// In die Zwischenablage kopieren; execCommand-Fallback für Seiten,
+// die ohne HTTPS laufen (dort ist navigator.clipboard gesperrt).
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const helper = document.createElement("textarea");
+    helper.value = text;
+    helper.style.position = "fixed";
+    helper.style.opacity = "0";
+    document.body.appendChild(helper);
+    helper.select();
+    const ok = document.execCommand("copy");
+    helper.remove();
+    return ok;
+  }
+}
+
+const COPY_ICON =
+  '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5">' +
+  '<rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg>';
+const CHECK_ICON =
+  '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">' +
+  '<path d="M2.5 8.5l4 4 7-8"/></svg>';
+
+function copyButton(value) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "copy-btn";
+  button.title = t("copy");
+  button.setAttribute("aria-label", t("copy"));
+  button.innerHTML = COPY_ICON;
+  button.addEventListener("click", async () => {
+    if (await copyText(String(value))) {
+      button.classList.add("done");
+      button.title = t("copied");
+      button.innerHTML = CHECK_ICON;
+      setTimeout(() => {
+        button.classList.remove("done");
+        button.title = t("copy");
+        button.innerHTML = COPY_ICON;
+      }, 1200);
+    }
+  });
+  return button;
+}
+
 function renderNeighbors(data) {
   const box = $("neighbors-result");
   if (!data.ok) return showError(box, data);
@@ -284,8 +333,11 @@ function renderNeighbors(data) {
     l.textContent = label;
     const v = document.createElement("span");
     v.className = "value";
-    v.textContent = value !== null ? fmt.format(value) : t("outsideList");
+    v.textContent = value !== null ? String(value) : t("outsideList");
     cell.append(l, v);
+    if (value !== null) {
+      v.appendChild(copyButton(value));
+    }
     wrap.appendChild(cell);
   }
   box.appendChild(wrap);
