@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Primzahlen-Tool</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>➗</text></svg>">
+</head>
+<body>
+  <header>
+    <h1>Primzahlen-Tool</h1>
+    <p id="coverage" class="coverage">Lade Liste&nbsp;…</p>
+  </header>
+
+  <main>
+    <!-- Primzahlen in einer Range -->
+    <section class="card">
+      <h2>Primzahlen im Bereich</h2>
+      <form id="range-form">
+        <div class="fields">
+          <label>Von
+            <input type="text" id="range-from" inputmode="numeric" placeholder="z. B. 100" required>
+          </label>
+          <label>Bis
+            <input type="text" id="range-to" inputmode="numeric" placeholder="z. B. 200" required>
+          </label>
+        </div>
+        <button type="submit">Anzeigen</button>
+      </form>
+      <div id="range-result" class="result" hidden></div>
+    </section>
+
+    <!-- Primzahl-Check -->
+    <section class="card">
+      <h2>Primzahl-Check</h2>
+      <form id="check-form">
+        <div class="fields">
+          <label>Zahl
+            <input type="text" id="check-n" inputmode="numeric" placeholder="z. B. 7919" required>
+          </label>
+        </div>
+        <button type="submit">Prüfen</button>
+      </form>
+      <div id="check-result" class="result" hidden></div>
+    </section>
+
+    <!-- Nachbar-Primzahlen -->
+    <section class="card">
+      <h2>Nächste &amp; vorherige Primzahl</h2>
+      <form id="neighbors-form">
+        <div class="fields">
+          <label>Zahl
+            <input type="text" id="neighbors-n" inputmode="numeric" placeholder="z. B. 1000" required>
+          </label>
+        </div>
+        <button type="submit">Suchen</button>
+      </form>
+      <div id="neighbors-result" class="result" hidden></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Datenbasis: <code id="file-name">primes.txt</code> · Binärsuche direkt auf der Datei</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
