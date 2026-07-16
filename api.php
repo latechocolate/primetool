@@ -27,10 +27,14 @@ function respond(array $data): never
     exit;
 }
 
-function fail(string $message, int $status = 400): never
+/**
+ * Fehler werden als Sprach-Code (z. B. "invalid_int") plus Parameter
+ * gemeldet; die Übersetzung übernimmt das Frontend (app.js).
+ */
+function fail(string $code, array $extra = [], int $status = 400): never
 {
     http_response_code($status);
-    echo json_encode(['ok' => false, 'error' => $message]);
+    echo json_encode(['ok' => false, 'error' => $code] + $extra);
     exit;
 }
 
@@ -38,11 +42,11 @@ function readIntParam(string $name): int
 {
     $raw = trim((string)($_GET[$name] ?? ''));
     if ($raw === '' || !preg_match('/^-?\d+$/', $raw)) {
-        fail("Parameter \"$name\" muss eine ganze Zahl sein.");
+        fail('invalid_int', ['field' => $name]);
     }
     // Überlauf abfangen: außerhalb des int-Bereichs liefert (float) einen anderen Wert.
     if ((string)(int)$raw !== ltrim($raw, '+')) {
-        fail("Parameter \"$name\" ist zu groß.");
+        fail('too_large', ['field' => $name]);
     }
     return (int)$raw;
 }
@@ -51,12 +55,12 @@ function readIntParam(string $name): int
 function openPrimes(): array
 {
     if (!is_file(PRIMES_FILE)) {
-        fail('Primzahl-Datei nicht gefunden: ' . basename(PRIMES_FILE), 500);
+        fail('file_missing', ['file' => basename(PRIMES_FILE)], 500);
     }
     $fp = fopen(PRIMES_FILE, 'rb');
     $size = filesize(PRIMES_FILE);
     if ($fp === false || $size === false || $size === 0) {
-        fail('Primzahl-Datei konnte nicht gelesen werden.', 500);
+        fail('file_unreadable', [], 500);
     }
     return [$fp, $size];
 }
@@ -156,7 +160,7 @@ switch ($action) {
             [$from, $to] = [$to, $from];
         }
         if ($to > $coverageMax) {
-            fail("Die Liste reicht nur bis $coverageMax.");
+            fail('out_of_range', ['max' => $coverageMax]);
         }
 
         $primes = [];
@@ -189,7 +193,7 @@ switch ($action) {
     case 'check':
         $n = readIntParam('n');
         if ($n > $coverageMax) {
-            fail("Die Liste reicht nur bis $coverageMax – für $n ist keine Aussage möglich.");
+            fail('out_of_range', ['max' => $coverageMax]);
         }
         $hit = $n >= 2 ? lowerBound($fp, $size, $n) : null;
         respond([
@@ -227,5 +231,5 @@ switch ($action) {
         ]);
 
     default:
-        fail('Unbekannte Aktion. Erlaubt: info, range, check, neighbors.');
+        fail('unknown_action');
 }

@@ -9,6 +9,10 @@ PHP-Backend, ohne Datenbank und ohne Abhängigkeiten.
 - **Primzahl-Check** – prüfen, ob eine Zahl prim ist
 - **Nachbarn** – nächste und vorherige Primzahl zu einer beliebigen Zahl
   (egal ob diese selbst prim ist)
+- **Sprachumschaltung** – Deutsch/Englisch, Umschalter oben rechts; die Wahl
+  wird im Browser gespeichert, Standard ist die Browsersprache. Weitere
+  Sprachen lassen sich in `app.js` (Objekt `I18N`) ergänzen – einfach einen
+  Sprachblock kopieren und übersetzen.
 
 ## Datenbasis austauschen
 
