@@ -168,6 +168,50 @@ button:disabled { opacity: 0.6; cursor: wait; }
 .verdict.yes { color: var(--ok); background: var(--ok-bg); }
 .verdict.no  { color: var(--no); background: var(--no-bg); }
 
+.result-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.result-head .meta { margin: 0; }
+
+a.download {
+  padding: 0.35rem 0.9rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: transparent;
+  border: 1px solid var(--accent);
+  border-radius: 9px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s;
+}
+
+a.download:hover { color: #fff; background: var(--accent); }
+
+.prime-text {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  max-height: 340px;
+  overflow-y: auto;
+  background: var(--chip-bg);
+  border-radius: 10px;
+  font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, monospace;
+  font-size: 0.88rem;
+  line-height: 1.7;
+  overflow-wrap: break-word;
+}
+
+.prime-text > div {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 500px;
+}
+
 .prime-grid {
   display: flex;
   flex-wrap: wrap;

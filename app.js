@@ -21,7 +21,7 @@ const I18N = {
     phCheck: "z. B. 7919",
     phNeighbors: "z. B. 1000",
     rangeMeta: "{count} Primzahlen zwischen {from} und {to}",
-    truncated: " (Anzeige auf die ersten {limit} begrenzt)",
+    download: "Herunterladen (.txt)",
     isPrime: "{n} ist eine Primzahl ✓",
     notPrime: "{n} ist keine Primzahl ✗",
     selfPrime: "{n} ist selbst eine Primzahl",
@@ -60,7 +60,7 @@ const I18N = {
     phCheck: "e.g. 7919",
     phNeighbors: "e.g. 1000",
     rangeMeta: "{count} primes between {from} and {to}",
-    truncated: " (showing only the first {limit})",
+    download: "Download (.txt)",
     isPrime: "{n} is a prime ✓",
     notPrime: "{n} is not a prime ✗",
     selfPrime: "{n} is itself a prime",
@@ -183,24 +183,54 @@ function onSubmit(formId, handler) {
 }
 
 // --- Primzahlen im Bereich ---
+// Ab dieser Anzahl werden die Zahlen als Textblock statt als einzelne
+// Chips gerendert – das bleibt auch bei Hunderttausenden Zahlen flüssig.
+const CHIP_LIMIT = 5000;
+
 function renderRange(data) {
   const box = $("range-result");
   if (!data.ok) return showError(box, data);
   box.hidden = false;
   box.innerHTML = "";
 
-  let info = t("rangeMeta", { count: data.count, from: data.from, to: data.to });
-  if (data.truncated) info += t("truncated", { limit: data.limit });
-  box.appendChild(meta(`${info} · ${data.ms.toFixed(0)} ms`));
-
+  const head = document.createElement("div");
+  head.className = "result-head";
+  const info = t("rangeMeta", { count: data.count, from: data.from, to: data.to });
+  head.appendChild(meta(`${info} · ${data.ms.toFixed(0)} ms`));
   if (data.count > 0) {
+    const link = document.createElement("a");
+    link.className = "download";
+    link.href = `api.php?action=download&from=${data.from}&to=${data.to}`;
+    link.setAttribute("download", `prime_${data.from}-${data.to}.txt`);
+    link.textContent = t("download");
+    head.appendChild(link);
+  }
+  box.appendChild(head);
+
+  if (data.count > CHIP_LIMIT) {
+    // In Blöcke aufgeteilt, damit der Browser nur den sichtbaren Teil
+    // layoutet (content-visibility) – bleibt auch bei 600.000+ Zahlen flott.
+    const block = document.createElement("div");
+    block.className = "prime-text";
+    const frag = document.createDocumentFragment();
+    const CHUNK = 2000;
+    for (let i = 0; i < data.primes.length; i += CHUNK) {
+      const part = document.createElement("div");
+      part.textContent = data.primes.slice(i, i + CHUNK).join("  ");
+      frag.appendChild(part);
+    }
+    block.appendChild(frag);
+    box.appendChild(block);
+  } else if (data.count > 0) {
     const grid = document.createElement("div");
     grid.className = "prime-grid";
+    const frag = document.createDocumentFragment();
     for (const p of data.primes) {
       const chip = document.createElement("span");
       chip.textContent = fmt.format(p);
-      grid.appendChild(chip);
+      frag.appendChild(chip);
     }
+    grid.appendChild(frag);
     box.appendChild(grid);
   }
 }

@@ -15,9 +15,6 @@ declare(strict_types=1);
 
 const PRIMES_FILE = __DIR__ . '/primes.txt';
 
-// Obergrenze für zurückgegebene Primzahlen einer Range-Abfrage.
-const MAX_RANGE_RESULTS = 10000;
-
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 
@@ -136,6 +133,22 @@ function lineBefore($fp, int $offset): ?int
     return (int)($pos === false ? $chunk : substr($chunk, $pos + 1));
 }
 
+/**
+ * Byte-Bereich der Datei, der alle Primzahlen in [$from, $to] enthält.
+ *
+ * @return array{0: int, 1: int}|null [Start-Offset, Länge in Bytes] oder null,
+ *                                    wenn der Bereich keine Primzahl enthält.
+ */
+function rangeOffsets($fp, int $size, int $from, int $to): ?array
+{
+    $start = lowerBound($fp, $size, max($from, 0));
+    if ($start === null || $start[1] > $to) {
+        return null;
+    }
+    $end = lowerBound($fp, $size, $to + 1);
+    return [$start[0], ($end !== null ? $end[0] : $size) - $start[0]];
+}
+
 [$fp, $size] = openPrimes();
 $coverageMin = firstPrime($fp);
 $coverageMax = lastPrime($fp, $size);
@@ -152,7 +165,9 @@ switch ($action) {
             'file' => basename(PRIMES_FILE),
         ]);
 
-    // Alle Primzahlen in [from, to].
+    // Alle Primzahlen in [from, to] – ohne Begrenzung. Der passende
+    // Dateiausschnitt wird am Stück gelesen und direkt zu JSON umgeformt,
+    // statt Zeile für Zeile zu parsen.
     case 'range':
         $from = readIntParam('from');
         $to = readIntParam('to');
@@ -163,31 +178,37 @@ switch ($action) {
             fail('out_of_range', ['max' => $coverageMax]);
         }
 
-        $primes = [];
-        $truncated = false;
-        $hit = lowerBound($fp, $size, max($from, 0));
-        if ($hit !== null) {
-            fseek($fp, $hit[0]);
-            while (($line = fgets($fp)) !== false) {
-                $value = (int)$line;
-                if ($value > $to) {
-                    break;
-                }
-                if (count($primes) === MAX_RANGE_RESULTS) {
-                    $truncated = true;
-                    break;
-                }
-                $primes[] = $value;
-            }
+        $csv = '';
+        $span = rangeOffsets($fp, $size, $from, $to);
+        if ($span !== null) {
+            fseek($fp, $span[0]);
+            $csv = rtrim(fread($fp, $span[1]), "\r\n");
+            $csv = str_replace(["\r\n", "\n"], ',', $csv);
         }
-        respond([
-            'from' => $from,
-            'to' => $to,
-            'count' => count($primes),
-            'truncated' => $truncated,
-            'limit' => MAX_RANGE_RESULTS,
-            'primes' => $primes,
-        ]);
+        $count = $csv === '' ? 0 : substr_count($csv, ',') + 1;
+        echo '{"ok":true,"from":' . $from . ',"to":' . $to . ',"count":' . $count . ',"primes":[' . $csv . ']}';
+        exit;
+
+    // Primzahlen in [from, to] als Textdatei (eine Zahl pro Zeile).
+    // Der Dateiausschnitt wird direkt durchgereicht, ohne ihn zu parsen.
+    case 'download':
+        $from = readIntParam('from');
+        $to = readIntParam('to');
+        if ($from > $to) {
+            [$from, $to] = [$to, $from];
+        }
+        if ($to > $coverageMax) {
+            fail('out_of_range', ['max' => $coverageMax]);
+        }
+
+        header('Content-Type: text/plain; charset=utf-8');
+        header('Content-Disposition: attachment; filename="prime_' . $from . '-' . $to . '.txt"');
+        $span = rangeOffsets($fp, $size, $from, $to);
+        if ($span !== null) {
+            fseek($fp, $span[0]);
+            stream_copy_to_stream($fp, fopen('php://output', 'wb'), $span[1]);
+        }
+        exit;
 
     // Ist n eine Primzahl?
     case 'check':

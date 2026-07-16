@@ -6,6 +6,8 @@ PHP-Backend, ohne Datenbank und ohne Abhängigkeiten.
 ## Funktionen
 
 - **Primzahlen im Bereich** – alle Primzahlen zwischen zwei Zahlen anzeigen
+  (ohne Begrenzung) und als Textdatei herunterladen
+  (`prime_<von>-<bis>.txt`, eine Zahl pro Zeile)
 - **Primzahl-Check** – prüfen, ob eine Zahl prim ist
 - **Nachbarn** – nächste und vorherige Primzahl zu einer beliebigen Zahl
   (egal ob diese selbst prim ist)
@@ -33,8 +35,11 @@ läuft als Binärsuche direkt auf der Datei (`fseek`), also mit
 O(log n) Dateizugriffen. Damit bleiben die Antwortzeiten auch bei Listen mit
 hunderten Millionen Einträgen im Millisekundenbereich.
 
-Range-Abfragen liefern maximal 10 000 Primzahlen pro Antwort
-(`MAX_RANGE_RESULTS` in `api.php`), damit Antworten klein und schnell bleiben.
+Range-Abfragen und Downloads ermitteln per Binärsuche nur Start- und
+End-Offset des Bereichs und reichen den Dateiausschnitt am Stück durch –
+selbst die komplette Liste ist so in Sekundenbruchteilen geladen. Sehr große
+Ergebnismengen rendert das Frontend als Textblöcke, die der Browser erst beim
+Scrollen layoutet.
 
 ## Hosting
 
@@ -61,6 +66,7 @@ php -S localhost:8000
 | ----------------------------------- | ----------------------------------------- |
 | `api.php?action=info`               | Abdeckung der Liste (min/max)             |
 | `api.php?action=range&from=A&to=B`  | Primzahlen in `[A, B]`                    |
+| `api.php?action=download&from=A&to=B` | wie `range`, aber als .txt-Download     |
 | `api.php?action=check&n=N`          | Ist `N` prim?                             |
 | `api.php?action=neighbors&n=N`      | Vorherige/nächste Primzahl zu `N`         |
 
